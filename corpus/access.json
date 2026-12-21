@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "path": "contracts/*",
+      "groups": [
+        "management",
+        "finance"
+      ]
+    }
+  ]
+}

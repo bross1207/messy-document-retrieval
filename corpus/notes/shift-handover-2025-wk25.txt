@@ -1,0 +1,14 @@
+SHIFT HANDOVER - wk 25 (16-20 Jun 2025)      days -> nights
+=====================================================
+
+T07   pitch brgs greased, 0.8kg x3. all ok
+T09   yaw caliper bolts re-torqued 450 Nm per SB-2025-03  (NOT 465!! old bulletin is dead)
+      new washers fitted all 8 calipers.  re-check due at +500 op hrs
+T11   gen DE bearing noisy again. crane booked 14 Aug for swap. spare is on shelf
+T14   LE erosion blade 2 - protection kit on order, ETA wk 32
+T15   oil sample taken, sent to lab Tues
+T03   tripped high wind x2 Weds night, restarted itself both times
+
+misc: torque wrench TW-06 back from cal, cert in office.  332 ft-lb = 450 Nm for the
+      guys using the old wrench chart
+      forklift battery dead again

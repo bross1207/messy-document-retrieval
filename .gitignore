@@ -1,0 +1,7 @@
+.venv/
+.env
+__pycache__/
+index/
+index-fake/
+eval/results/
+.DS_Store

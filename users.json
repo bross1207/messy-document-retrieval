@@ -1,0 +1,5 @@
+{
+  "tech":    {"name": "Site technician", "groups": ["technicians"]},
+  "manager": {"name": "O&M manager",     "groups": ["technicians", "management"]},
+  "finance": {"name": "Finance analyst", "groups": ["finance"]}
+}

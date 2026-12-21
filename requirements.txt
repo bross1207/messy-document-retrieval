@@ -1,0 +1,10 @@
+# For installing with pip. With uv, this file is not used: `uv sync` reads
+# pyproject.toml (and uv.lock). Keep the two lists in step.
+pypdf>=6.0            # PDF text with layout kept, so tables come out as rows (BSD-3)
+# Optional: traces over OpenTelemetry. Used only when OTEL_EXPORTER_OTLP_ENDPOINT is set;
+# everything else works without them.
+opentelemetry-sdk>=1.30
+opentelemetry-exporter-otlp-proto-http>=1.30
+# Dev only: rebuilding the sample corpus (tools/make_corpus.py)
+reportlab>=4
+pillow>=11

@@ -1,0 +1,28 @@
+# What `uv sync` installs and `uv run` runs with. There is no build step:
+# the code runs from this folder (uv run python -m docqa ...).
+[project]
+name = "messy-docs-retrieval"
+version = "0.1.0"
+description = "Question answering over messy documents, with retrieval and answer evals, a judge model, and Runboard and OpenTelemetry tracing."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # PDF text with layout kept, so tables come out as rows (BSD-3).
+    "pypdf>=6.0",
+    # Traces over OpenTelemetry. Used only when OTEL_EXPORTER_OTLP_ENDPOINT
+    # is set; everything else works without them.
+    "opentelemetry-sdk>=1.30",
+    "opentelemetry-exporter-otlp-proto-http>=1.30",
+]
+
+[dependency-groups]
+# Only for rebuilding the sample corpus (tools/make_corpus.py). uv installs
+# this group by default; `uv sync --no-dev` leaves it out.
+dev = [
+    "reportlab>=4",
+    "pillow>=11",
+]
+
+[tool.uv]
+# Not a package to build and install: just this folder's dependencies.
+package = false
