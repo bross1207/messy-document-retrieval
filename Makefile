@@ -3,7 +3,7 @@
 # Everything runs through uv (https://docs.astral.sh/uv/): `uv sync` makes the
 # environment from pyproject.toml and uv.lock, and `uv run` runs inside it,
 # creating or updating it first if needed. There is nothing to activate.
-
+export VIRTUAL_ENV := $(CURDIR)/.venv
 UV          := uv
 PYTHON      := $(UV) run python
 DOCQA       := $(PYTHON) -m docqa
