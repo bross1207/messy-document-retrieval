@@ -364,7 +364,7 @@ def _sources_from_request(request) -> str:
     return block.split("Sources:\n\n", 1)[1] if "Sources:\n\n" in block else ""
 
 
-def rated_runs(folder: Path | None = None, solution: str = observe.SOLUTION) -> list:
+def rated_runs(folder: Path | None = None, solution: str = "") -> list:
     """Questions asked with `docqa ask` that someone rated in Runboard.
 
     Good means the whole answer was fine, Bad that something was wrong with
@@ -373,6 +373,7 @@ def rated_runs(folder: Path | None = None, solution: str = observe.SOLUTION) -> 
     brings its reference answer along, which lets the judge grade "correct".
     Eval runs and unrated runs are skipped."""
     folder = folder or runs_folder()
+    solution = solution or observe.solution()
     references = {}
     for path in sorted((folder / "datasets").glob("*.jsonl")) if (folder / "datasets").is_dir() else []:
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():

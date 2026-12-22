@@ -13,10 +13,13 @@ JUDGE_MODEL ?= gemma4:12b
 # A question for `make ask`:  make ask Q="How much oil does the gearbox hold?" AS=manager
 Q           ?= What torque should the yaw brake caliper bolts be tightened to?
 AS          ?= tech
+# Which practice drill `make exercise` sets up: a number, a name, random, or next.
+N           ?= next
 
 .DEFAULT_GOAL := help
 .PHONY: help uv setup models judge-model check ingest docs ask eval eval-retrieval eval-answers \
-        eval-judged judge-check compare-modes fake test
+        eval-judged judge-check compare-modes fake test \
+        exercise exercise-list exercise-hint exercise-check exercise-solution exercise-reset
 
 help: ## list the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -82,3 +85,23 @@ fake: uv ## run the whole pipeline against the stand-in server (no models needed
 
 test: uv ## offline tests
 	$(PYTHON) -m unittest
+
+# Practice drills: a scratch copy of the project with one fault planted in it.
+# Run these from this folder, and do the work in exercise/work/.
+exercise: uv ## set up a practice drill:  make exercise [N=3 | N=name | N=random]
+	$(PYTHON) tools/exercise.py start $(N)
+
+exercise-list: uv ## the drills and how you have done
+	$(PYTHON) tools/exercise.py list
+
+exercise-hint: uv ## the next hint for the current drill
+	$(PYTHON) tools/exercise.py hint
+
+exercise-check: uv ## did you fix the current drill?
+	$(PYTHON) tools/exercise.py check
+
+exercise-solution: uv ## the cause and the fix for the current drill
+	$(PYTHON) tools/exercise.py solution
+
+exercise-reset: uv ## remove the scratch copy
+	$(PYTHON) tools/exercise.py reset

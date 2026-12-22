@@ -40,6 +40,13 @@ from . import otel, runboard
 
 SOLUTION = "docs-retrieval"
 
+
+def solution() -> str:
+    """The name runs are filed under in Runboard. DOCQA_RUNBOARD_SOLUTION
+    changes it, which the practice drills use to keep a scratch copy's runs
+    apart from the real project's (tools/exercise.py)."""
+    return os.environ.get("DOCQA_RUNBOARD_SOLUTION", "").strip() or SOLUTION
+
 # The open run and step, for the module-level helpers below.
 _run = contextvars.ContextVar("docqa_run", default=None)
 _step = contextvars.ContextVar("docqa_step", default=None)
@@ -88,7 +95,7 @@ class Run:
                 # So a run in Runboard can be found in the tracing tool.
                 attrs["trace_id"] = format(self.span.get_span_context().trace_id, "032x")
             _safely(start)
-        self.rb = runboard.Run(SOLUTION, run_type=self.run_type, title=self.title[:120], enabled=enabled(), **attrs)
+        self.rb = runboard.Run(solution(), run_type=self.run_type, title=self.title[:120], enabled=enabled(), **attrs)
         self.rb.__enter__()
         if self.span is not None:
             _safely(lambda: self.span.set_attribute("runboard.run_id", self.rb.id))

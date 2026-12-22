@@ -16,6 +16,7 @@ This project is built to show each of those, and to measure them separately.
 | [How it works](#how-it-works) | ingest, retrieval, answering |
 | [Evals](#evals) | what is measured, the targets, how to read a failure |
 | [The judge](#the-judge) | a second model that grades answers, and how to check it can be trusted |
+| [Practice drills](#practice-drills) | a broken copy of the project to diagnose and fix, as often as you like |
 | [Runboard](#runboard) | what each run and step shows |
 | [OpenTelemetry](#opentelemetry) | the same runs as traces, for Jaeger, Langfuse and others |
 | [Using your own documents](#using-your-own-documents) | |
@@ -45,7 +46,7 @@ No models installed yet? `make fake` runs everything against a built-in stand-in
 can see the pipeline and the Runboard traces. The stand-in matches words and understands
 nothing, so its answers and scores mean nothing.
 
-`make test` runs 52 offline tests.
+`make test` runs 60 offline tests.
 
 ## The sample corpus
 
@@ -258,6 +259,71 @@ DOCQA_JUDGE_MODEL=gemma4:31b make judge-check
   text in the judge's prompt and in its trace, as it does for the answer.
 - A judge does not replace the rules. Restricted-document and superseded-document checks
   stay exact, and stay targets of zero.
+
+## Practice drills
+
+Reading a pipeline teaches less than repairing one. `make exercise` copies the project into
+`exercise/work/`, plants one fault in the copy, and gives you the problem the way it would
+reach you: as a complaint from a user, not as a file name. You find the cause with the same
+tools you would use on a real system (the evals, `make docs`, `make compare-modes`, the traces
+in Runboard), fix it in the copy, and ask for a verdict.
+
+```bash
+make exercise              # set up the next drill you have not solved, and print its brief
+cd exercise/work           # investigate and fix here; the real project is never changed
+make ingest && make eval-retrieval      # or any other target; add --fake to run without models
+cd ../..
+make exercise-check        # did you fix it?
+```
+
+| Command | |
+|---|---|
+| `make exercise` | The next unsolved drill. `N=4` or `N=stale` picks one; `N=random` picks for you. Setting a drill up again resets the copy, so every drill can be repeated. |
+| `make exercise-list` | The drills, and for each: times solved, best time, fewest hints. |
+| `make exercise-hint` | One more hint, three per drill: first what to run, then which stage, then which file. |
+| `make exercise-check` | Pass or fail, with what still fails in words. A pass prints the cause, the fix, and what to take from it. |
+| `make exercise-solution` | The cause and the fix, if you would rather read it. |
+| `make exercise-reset` | Removes the scratch copy. Your record is kept. |
+
+The seven drills, without giving the causes away:
+
+| | Drill | Level | The complaint |
+|---|---|---|---|
+| 1 | `leak` | warm-up | A technician saw a source she should not have |
+| 2 | `budget` | warm-up | More "not in the documents" answers since someone cut token use |
+| 3 | `locked-out` | warm-up | The manager is refused answers she used to get |
+| 4 | `stale` | core | Answers cite old manuals and a withdrawn bulletin |
+| 5 | `distance` | core | Questions in the user's own words got worse; part-number lookups still work |
+| 6 | `new-bulletin` | core | The nightly eval went red after a new document arrived |
+| 7 | `quiet` | stretch | A withdrawn bulletin shows up in the sources, and every eval is green |
+
+Between them the fault is in the code, the settings, the documents, the access rules or the
+eval itself, so "where would I look first?" has a different answer each time. Each one ends
+with how you would describe the problem and the fix to someone else.
+
+How the check decides. When a drill is set up, the real project is measured: ingest, then the
+retrieval eval as keyword, vector and hybrid search. The check measures the scratch copy the
+same way and passes when the copy is as good as the real project again. Both measurements use
+the stand-in model server, so the check needs no models, takes a couple of seconds and gives
+the same result every time. It also refuses the wrong kind of fix: deleting a failing eval
+case, removing a document, or retrieving everything to get recall back.
+
+Things to know:
+
+- The check reads the copy as it is on disk. You do not need to re-ingest for it, though you
+  do for your own `make eval-retrieval` runs after a change that affects the index.
+- The copy has no `tests/` folder. The tests would name the fault.
+- The copy reports to Runboard under the solution `docs-retrieval-exercise`, so drills stay
+  out of your real history, trends and judge check.
+- Your own `.env` is copied into the scratch copy, so it uses the same models and server.
+- The first `uv run` in `exercise/work/` builds that copy's own environment; it is kept
+  between drills.
+- `exercise/` is ignored by git.
+- The drills are about retrieval, ingest, access and the eval. None is about answer quality
+  or the judge, because those can't be checked without real models.
+- `tests/test_exercise.py` checks that every drill still applies to the code, is noticed by
+  the check, and is fixable. If you change a line a drill depends on, that drill says it can't
+  be set up, and that test fails.
 
 ## Runboard
 
